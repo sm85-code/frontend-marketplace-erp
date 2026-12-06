@@ -335,9 +335,9 @@ export default function HalamanOperasional({ jenis, judul: judulBawaan, deskrips
                           onKeyDown={t ? (e) => e.key === 'Enter' && setSasaran(g.tambah) : undefined}
                         >
                           <TableCell className="w-16 px-1 text-center tabular-nums text-muted-foreground">
-                            <span className="inline-flex items-center justify-end gap-0.5">
-                              {baris.length > 0 ? <TombolLipat tertutup={tertutup} nama={g.label} onClick={() => ubahLipat(g.id)} /> : <span className="inline-block w-7" aria-hidden="true" />}
-                              {n + 1}
+                            <span className="inline-flex items-center justify-end gap-0.5 whitespace-nowrap">
+                              {baris.length > 0 ? <TombolLipat tertutup={tertutup} nama={g.label} onClick={() => ubahLipat(g.id)} /> : <span className="inline-block w-7 shrink-0" aria-hidden="true" />}
+                              <span className="shrink-0 whitespace-nowrap break-keep [overflow-wrap:normal]">{n + 1}</span>
                             </span>
                           </TableCell>
                           <TableCell className="whitespace-normal">{g.label}</TableCell>
