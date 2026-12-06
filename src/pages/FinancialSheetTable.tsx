@@ -120,7 +120,7 @@ function Simpul({ line, lipat, onLipat }: { line: Line; lipat: ReadonlySet<strin
 }
 
 /** The number of a sub-row sits inside the name cell, in line with the text of the row it breaks down. */
-export const NomorRincian = ({ teks }: { teks?: string }) => (teks ? <span className="mr-2 tabular-nums">{teks}</span> : null)
+export const NomorRincian = ({ teks }: { teks?: string }) => (teks ? <span className="mr-2 whitespace-nowrap break-keep tabular-nums [overflow-wrap:normal]">{teks}</span> : null)
 
 function nomorBaris(block: Block): Map<string, string> {
   const out = new Map<string, string>()
@@ -203,9 +203,9 @@ function PhoneTable({ block, days, weekLabel, onEdit, onAddRow, tanpaTambah, hur
                   {nomor && !line.def.emphasis && (
                     <TableCell className="w-16 px-1 text-center tabular-nums text-muted-foreground">
                       {!line.def.induk && (
-                        <span className="inline-flex items-center justify-end gap-0.5">
-                          {lipat && onLipat && induk.has(line.def.key) ? <Simpul line={line} lipat={lipat} onLipat={onLipat} /> : <span className="inline-block w-7" aria-hidden="true" />}
-                          {nomor.get(line.def.key) ?? ''}
+                        <span className="inline-flex items-center justify-end gap-0.5 whitespace-nowrap">
+                          {lipat && onLipat && induk.has(line.def.key) ? <Simpul line={line} lipat={lipat} onLipat={onLipat} /> : <span className="inline-block w-7 shrink-0" aria-hidden="true" />}
+                          <span className="shrink-0 whitespace-nowrap break-keep [overflow-wrap:normal]">{nomor.get(line.def.key) ?? ''}</span>
                         </span>
                       )}
                     </TableCell>
@@ -303,9 +303,9 @@ export default function FinancialSheetTable(props: Props) {
                     {nomor && !line.def.emphasis && (
                       <TableCell className="sticky left-0 z-10 bg-card px-1 text-center tabular-nums text-muted-foreground">
                         {!line.def.induk && (
-                          <span className="inline-flex items-center justify-end gap-0.5">
-                            {induk.has(line.def.key) ? <Simpul line={line} lipat={lipat} onLipat={onLipat} /> : <span className="inline-block w-7" aria-hidden="true" />}
-                            {nomor.get(line.def.key) ?? ''}
+                          <span className="inline-flex items-center justify-end gap-0.5 whitespace-nowrap">
+                            {induk.has(line.def.key) ? <Simpul line={line} lipat={lipat} onLipat={onLipat} /> : <span className="inline-block w-7 shrink-0" aria-hidden="true" />}
+                            <span className="shrink-0 whitespace-nowrap break-keep [overflow-wrap:normal]">{nomor.get(line.def.key) ?? ''}</span>
                           </span>
                         )}
                       </TableCell>

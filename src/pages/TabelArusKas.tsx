@@ -239,6 +239,14 @@ export default function TabelArusKas({ data, month, tanpaUnduh, tanpaCentang, ha
         : undefined
       if (sebelum) { const v = sebelum.cells.map((c) => c.value).filter((x): x is number => x !== null); sebelum.total = v.length ? v.at(-1)! : null }
       const isi = [kkAwal, ...belanja.map((l) => belanjaTampil.get(l) ?? l), sebelum, ...urut.map(byKey), ...tr.filter((l) => !urut.includes(key(l)) && !(key(l) === 'tr_kk' && kkKosong(l))), byKey('kk_akhir')].filter((l): l is NonNullable<typeof l> => !!l)
+      // Display only: the profit shared out for last month leaves Kas Utama in the first period; it is shown right under Saldo awal
+      // (negative, as it reduces the cash). Taken from the same "Jumlah pembagian laba" row the closing cash already uses.
+      const dibagi = byKey('jml_pembagian')
+      const pembagianLalu: Line | undefined = dibagi && !isGroup(dibagi) && (dibagi.cells.some((c) => c.value) || dibagi.total)
+        ? { ...dibagi, def: { ...dibagi.def, key: 'status:pembagian_lalu', label: 'Pembagian laba bulan lalu', kind: 'calc', emphasis: false, total: 'sum' }, custom: false,
+            cells: dibagi.cells.map((c) => ({ value: c.value === null ? null : -c.value || 0, manual: false })),
+            total: dibagi.total === null ? null : -dibagi.total || 0 }
+        : undefined
       const lines: typeof block.lines = []
       for (const l of block.lines) {
         const gr = grupOf.get(l)
@@ -246,6 +254,7 @@ export default function TabelArusKas({ data, month, tanpaUnduh, tanpaCentang, ha
         if (gr === 'Transfer antar kas' && !isGroup(l) && key(l) !== 'transfer') continue
         if (belanja.includes(l)) continue
         lines.push(l)
+        if (pembagianLalu && key(l) === 'awal') lines.push(pembagianLalu)
         if (isGroup(l) && l.label === 'Transfer antar kas') lines.push(...isi)
       }
       if (!hanyaLihat) return { ...block, lines }
@@ -294,6 +303,8 @@ export default function TabelArusKas({ data, month, tanpaUnduh, tanpaCentang, ha
         out.push(l)
         if (!isGroup(l) && l.def.key === 'kas_masuk') out.push(...status('kas_masuk', 'Kas masuk', 'Sudah masuk', 'Belum masuk'))
         if (!isGroup(l) && l.def.key === 'kas_keluar') out.push(...status('kas_keluar', 'Kas keluar', 'Sudah dibayar', 'Belum dibayar'))
+        // Transfer antar kas: the rows ticked as done (Isi ulang, Pengembalian, ...) are "sudah ditransfer"; the rest of the total is "belum".
+        if (!isGroup(l) && l.def.key === 'transfer') out.push(...status('transfer', 'Transfer antar kas', 'Sudah ditransfer', 'Belum ditransfer'))
       }
       return { ...block, lines: out }
     }

@@ -306,6 +306,31 @@ describe('latest finalized prior-month distribution (display only)', () => {
     expect(api.save).not.toHaveBeenCalled()
     compute.mockRestore()
   })
+  it.each([true, false])('shows last month\'s distribution under Saldo awal as a negative row, view=%s, without changing any figure', async (hanyaLihat) => {
+    await mount({ hanyaLihat })
+    await waitForValue('akhir', 4000)
+    const lines = tree.root.findByType(FinancialSheetTable).props.block.lines as Line[]
+    const keys = lines.map((l) => (isGroup(l) ? `g:${l.label}` : l.def.key))
+    expect(keys[keys.indexOf('awal') + 1]).toBe('status:pembagian_lalu')
+    expect(row('status:pembagian_lalu').def.label).toBe('Pembagian laba bulan lalu')
+    expect(value('status:pembagian_lalu')).toBe(-1000)
+    expect(row('status:pembagian_lalu').total).toBe(-1000)
+    expect(value('awal')).toBe(5000)
+    expect(value('akhir')).toBe(4000)
+    expect(api.save).not.toHaveBeenCalled()
+  })
+  it('shows "Sudah ditransfer / Belum ditransfer" under Jumlah transfer antar kas on the read-only page, from the done ticks', async () => {
+    server.lembar.sel[`tr_ops|${day}`] = '500'
+    server.lembar.sel[`ok:tr_ops|${day}`] = '1'
+    server.lembar.sel[`tr_packing|${day}`] = '-200'
+    await mount({ hanyaLihat: true })
+    await waitForValue('transfer', 300)
+    expect(value('status:transfer:sudah')).toBe(500)
+    expect(value('status:transfer:belum')).toBe(-200)
+    const keys = (tree.root.findByType(FinancialSheetTable).props.block.lines as Line[]).map((l) => (isGroup(l) ? '' : l.def.key))
+    expect(keys.slice(keys.indexOf('transfer'), keys.indexOf('transfer') + 3)).toEqual(['transfer', 'status:transfer:sudah', 'status:transfer:belum'])
+    expect(api.save).not.toHaveBeenCalled()
+  })
   it.each([-300, -1500])('covers carried opening losses %s before sharing', async (loss) => {
     priorOverview.saldo_awal!.saldo.saldo_laba = String(loss)
     await mount({ hanyaLihat: true })
